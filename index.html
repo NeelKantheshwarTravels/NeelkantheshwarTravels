@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neelkantheshwar Tours & Travels</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .loader {
+            border: 4px solid #334155;
+            border-top: 4px solid #f97316;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-slate-900 text-white font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Header Section -->
+    <header class="bg-slate-800 shadow-lg py-4 px-6 border-b border-slate-700 sticky top-0 z-50 flex justify-between items-center">
+        <h1 class="text-2xl md:text-3xl font-bold text-orange-400 tracking-wider">
+            🚩 Neelkantheshwar Travels
+        </h1>
+        
+        <!-- User Profile / Login Button Area -->
+        <div id="authArea">
+            <button id="googleLoginBtn" class="bg-white text-slate-900 font-bold py-2 px-4 rounded-lg flex items-center gap-2 hover:bg-slate-200 transition shadow-lg">
+                <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" class="w-5 h-5">
+                <span id="loginBtnText">Login Karein</span>
+            </button>
+            <div id="userProfile" class="hidden flex items-center gap-4">
+                <span id="welcomeText" class="text-sm text-slate-300 hidden md:block">Swagat hai!</span>
+                <button id="logoutBtn" class="bg-red-600 hover:bg-red-500 text-white text-sm font-bold py-2 px-4 rounded-lg transition">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow p-4 max-w-6xl mx-auto w-full">
+        
+        <!-- Please Login Message (Shows when user is NOT logged in) -->
+        <div id="loginPrompt" class="flex flex-col items-center justify-center mt-20 text-center fade-in">
+            <div class="text-6xl mb-4">🚗</div>
+            <h2 class="text-3xl font-bold text-white mb-2">Apni Gaadi Book Karein</h2>
+            <p class="text-slate-400 mb-6 text-lg">Booking karne aur apni purani rides dekhne ke liye upar diye gaye Google button se Login karein.</p>
+        </div>
+
+        <!-- App Dashboard (Shows when user IS logged in) -->
+        <div id="appDashboard" class="hidden w-full grid grid-cols-1 md:grid-cols-2 gap-8 mt-6 fade-in">
+            
+            <!-- Left Side: Booking Form -->
+            <div class="bg-slate-800 p-8 rounded-2xl shadow-2xl border border-slate-700 relative h-fit">
+                <h2 class="text-2xl font-semibold mb-6 text-center text-white border-b border-slate-700 pb-4">
+                    Nayi Booking Karein
+                </h2>
+                
+                <form id="bookingForm" class="space-y-5">
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-1">Aapka Naam</label>
+                        <input type="text" id="customerName" class="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:border-orange-500 text-white" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-1">Mobile Number</label>
+                        <input type="tel" id="mobileNumber" class="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:border-orange-500 text-white" placeholder="10 Anki Mobile Number" pattern="[0-9]{10}" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-1">Kahan Jana Hai?</label>
+                        <input type="text" id="destination" class="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:border-orange-500 text-white" placeholder="Jaise: Pune se Mumbai" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-1">Gaadi Ka Prakar</label>
+                        <select id="vehicleType" class="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:border-orange-500 text-white">
+                            <option value="4-seater">4-Seater (WagonR / Swift)</option>
+                            <option value="7-seater">7-Seater (Ertiga / Innova)</option>
+                            <option value="17-seater">17-Seater (Tempo Traveller)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm text-slate-400 mb-1">Yatra Ki Tarikh</label>
+                        <input type="date" id="journeyDate" class="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:border-orange-500 text-white" required>
+                    </div>
+
+                    <button type="submit" id="submitBtn" class="w-full mt-6 bg-orange-600 hover:bg-orange-500 text-white font-bold py-3 rounded-lg transition duration-300 shadow-lg shadow-orange-500/30">
+                        Booking Confirm Karein
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right Side: Customer's History -->
+            <div class="bg-slate-800 p-8 rounded-2xl shadow-2xl border border-slate-700">
+                <div class="flex justify-between items-center border-b border-slate-700 pb-4 mb-6">
+                    <h2 class="text-2xl font-semibold text-white">Meri Bookings 📋</h2>
+                    <button id="refreshBtn" class="text-sm bg-slate-700 hover:bg-slate-600 px-3 py-1 rounded transition">Refresh</button>
+                </div>
+
+                <div id="historyLoader" class="hidden py-10">
+                    <div class="loader"></div>
+                    <p class="text-center text-slate-400 mt-4 text-sm">Data la rahe hain...</p>
+                </div>
+
+                <!-- Bookings List -->
+                <div id="bookingsList" class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                    <!-- Cards will be generated here -->
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="hidden fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 p-4 backdrop-blur-sm fade-in">
+        <div class="bg-slate-800 border border-green-500 p-8 rounded-2xl shadow-2xl max-w-sm w-full text-center">
+            <h3 class="text-2xl font-bold text-white mb-2">Booking Success! ✅</h3>
+            <p class="text-slate-300 mb-6">Aapki request receive ho gayi hai. Humari team jald hi aapko call karegi.</p>
+            <button onclick="closeModal()" class="bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-6 rounded-lg transition duration-300 w-full">
+                Okay, Dhanyawad!
+            </button>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        // Aapki Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCX7_ngTnkAuGAzOjTWa29sSHnU4Eti11M",
+            authDomain: "neelkantheshwartravels.firebaseapp.com",
+            projectId: "neelkantheshwartravels",
+            storageBucket: "neelkantheshwartravels.firebasestorage.app",
+            messagingSenderId: "113616551673",
+            appId: "1:113616551673:web:5becfb35d6dbb9cf74ac28"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+
+        const googleLoginBtn = document.getElementById('googleLoginBtn');
+        const loginBtnText = document.getElementById('loginBtnText');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const userProfile = document.getElementById('userProfile');
+        const welcomeText = document.getElementById('welcomeText');
+        const loginPrompt = document.getElementById('loginPrompt');
+        const appDashboard = document.getElementById('appDashboard');
+        const customerNameInput = document.getElementById('customerName');
+        const journeyDateInput = document.getElementById('journeyDate');
+        
+        let currentUser = null;
+
+        const today = new Date().toISOString().split('T');
+        journeyDateInput.setAttribute('min', today);
+
+        // Auth State Check
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+                googleLoginBtn.classList.add('hidden');
+                userProfile.classList.remove('hidden');
+                loginPrompt.classList.add('hidden');
+                appDashboard.classList.remove('hidden');
+                
+                welcomeText.innerText = "Hi, " + user.displayName.split(' ');
+                customerNameInput.value = user.displayName;
+                fetchMyBookings();
+            } else {
+                currentUser = null;
+                googleLoginBtn.classList.remove('hidden');
+                userProfile.classList.add('hidden');
+                loginPrompt.classList.remove('hidden');
+                appDashboard.classList.add('hidden');
+            }
+        });
+
+        // FIXED LOGIN LOGIC WITH ERROR HANDLING
+        googleLoginBtn.addEventListener('click', async () => {
+            try {
+                loginBtnText.innerText = "Wait..."; // Loading state dikhane ke liye
+                await signInWithPopup(auth, provider);
+                loginBtnText.innerText = "Login Karein"; // Reset
+            } catch (error) {
+                console.error("Firebase Login Error:", error);
+                
+                // Yeh error aapko screen par exact reason batayega
+                let errorMessage = "Kuch galat ho gaya:\n" + error.message;
+                
+                if (error.code === 'auth/unauthorized-domain') {
+                    errorMessage = "Error: Domain Not Authorized!\n\nAapko Firebase Console mein jana hoga -> Authentication -> Settings -> Authorized Domains mein is URL ko add karein.";
+                } else if (error.code === 'auth/operation-not-supported-in-this-environment') {
+                    errorMessage = "Error: Yeh 'http' ya 'https' server par hi chalega. file:/// par Google Login kaam nahi karta. Kripya VS Code ka Live Server use karein.";
+                }
+                
+                alert(errorMessage);
+                loginBtnText.innerText = "Login Karein"; // Reset on fail
+            }
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            signOut(auth);
+        });
+
+        // Booking Save Logic
+        document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if(!currentUser) return alert("Pehle login karein!");
+
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerText;
+            submitBtn.innerText = "Booking ho rahi hai...";
+            submitBtn.disabled = true;
+
+            try {
+                await addDoc(collection(db, "bookings"), {
+                    uid: currentUser.uid,
+                    customerEmail: currentUser.email,
+                    customerName: customerNameInput.value,
+                    mobileNumber: document.getElementById('mobileNumber').value,
+                    destination: document.getElementById('destination').value,
+                    vehicleType: document.getElementById('vehicleType').value,
+                    journeyDate: document.getElementById('journeyDate').value,
+                    bookingTime: new Date().toISOString()
+                });
+                
+                document.getElementById('successModal').classList.remove('hidden');
+                document.getElementById('bookingForm').reset();
+                customerNameInput.value = currentUser.displayName;
+                fetchMyBookings();
+            } catch (error) {
+                alert("Booking fail ho gayi: " + error.message);
+            } finally {
+                submitBtn.innerText = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Fetch Data Logic
+        async function fetchMyBookings() {
+            if(!currentUser) return;
+            const bookingsList = document.getElementById('bookingsList');
+            const historyLoader = document.getElementById('historyLoader');
+            
+            bookingsList.innerHTML = '';
+            historyLoader.classList.remove('hidden');
+
+            try {
+                const q = query(collection(db, "bookings"), where("uid", "==", currentUser.uid));
+                const querySnapshot = await getDocs(q);
+                
+                historyLoader.classList.add('hidden');
+
+                if(querySnapshot.empty) {
+                    bookingsList.innerHTML = `<div class="text-center p-6 bg-slate-700 rounded-lg text-slate-400 border border-slate-600">Aapki abhi tak koi booking nahi hai.</div>`;
+                    return;
+                }
+
+                let myRides = [];
+                querySnapshot.forEach((doc) => myRides.push(doc.data()));
+                myRides.sort((a, b) => new Date(b.journeyDate) - new Date(a.journeyDate));
+
+                myRides.forEach((data) => {
+                    const card = document.createElement('div');
+                    card.className = "bg-slate-700 p-4 rounded-lg border border-slate-600 flex flex-col gap-2";
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start border-b border-slate-600 pb-2">
+                            <span class="font-bold text-orange-400">📅 ${data.journeyDate}</span>
+                            <span class="text-xs bg-slate-800 px-2 py-1 rounded border border-slate-500">${data.vehicleType}</span>
+                        </div>
+                        <div class="text-slate-200 mt-1">
+                            <span class="text-sm text-slate-400 block mb-1">Kahan jana tha:</span>
+                            <span class="font-semibold text-lg">📍 ${data.destination}</span>
+                        </div>
+                    `;
+                    bookingsList.appendChild(card);
+                });
+            } catch (error) {
+                historyLoader.classList.add('hidden');
+                bookingsList.innerHTML = `<div class="text-red-400 text-sm text-center">Data lane mein error aayi.</div>`;
+            }
+        }
+
+        document.getElementById('refreshBtn').addEventListener('click', fetchMyBookings);
+        window.closeModal = function() { document.getElementById('successModal').classList.add('hidden'); };
+    </script>
+</body>
+</html>
